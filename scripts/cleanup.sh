@@ -6,6 +6,12 @@ cd "$(dirname "$0")/.."
 source env.sh
 
 scripts/delete_cluster.sh
+if gcloud run services describe flight-delay-api --region="$REGION" >/dev/null 2>&1; then
+  gcloud run services delete flight-delay-api --region="$REGION" --quiet && scripts/log_time.sh DELETE run/flight-delay-api
+fi
+gcloud artifacts repositories delete cloud-run-source-deploy --location="$REGION" --quiet 2>/dev/null \
+  && scripts/log_time.sh DELETE "artifact-registry/cloud-run-source-deploy"
+scripts/delete_nat.sh
 for vm in flights-loader faa-poller; do
   if gcloud compute instances describe "$vm" --zone="$ZONE" >/dev/null 2>&1; then
     gcloud compute instances delete "$vm" --zone="$ZONE" --quiet && scripts/log_time.sh DELETE "vm/$vm"

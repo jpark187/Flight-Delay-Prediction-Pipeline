@@ -154,6 +154,23 @@ WORKERS=0 PUBLIC_IP=1 scripts/run_workflow.sh faa stream_faa full    # backlog, 
 WORKERS=0 PUBLIC_IP=1 scripts/run_workflow.sh faa stream_faa live    # 10-minute live run (demo)
 ```
 
+## Stage 7 · Prediction API (Cloud Run)
+
+`serving/` is a FastAPI service: for one flight it rebuilds the model's 97 inputs exactly as Spark
+did (route/airport/carrier documents from MongoDB, the latest National Weather Service observation
+at both airports, the schedule), scores them with `model.json`, and returns the probability, the
+input groups that drive it, the route's history and any live FAA event at either airport.
+
+```bash
+python3 -m pytest tests/ -q            # offline tests (in-memory MongoDB, weather stubbed)
+scripts/deploy_api.sh                  # build + deploy; prints the URL
+scripts/try_api.sh UA ORD SFO 2        # a UA flight ORD->SFO departing in 2 hours
+```
+
+Weather is used only for departures within 6 hours (current conditions say little about later).
+Without the aircraft's schedule, legs flown earlier that day and turnaround are estimated from the
+departure hour and reported under `assumed_inputs`.
+
 ### Bucket layout
 
 ```

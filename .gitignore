@@ -1,4 +1,11 @@
+# secrets and local config: never commit
 env.sh
+# generated locally by the loaders (rebuilt by scripts/run_stage1.sh)
+reference/*.csv
+inspect.txt
 *.zip
 __pycache__/
 .DS_Store
+# downloaded from GCS at deploy time
+serving/model.json
+.pytest_cache/
