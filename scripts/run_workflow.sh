@@ -12,6 +12,16 @@ T="wf-$STEP"
 B=${BUCKET#gs://}
 CODE="${BUCKET}/code/spark"
 [ -f "spark/$JOB.py" ] || { echo "no spark/$JOB.py"; exit 1; }
+
+# Guard: refuse to start while another workflow is still running (two streaming runs would share
+# one checkpoint). Override with FORCE=1.
+RUNNING=$(gcloud dataproc operations list --region="$REGION" --format=json 2>/dev/null | python3 -c "
+import json, sys
+print(sum(1 for o in json.load(sys.stdin) if not o.get('done') and 'Workflow' in o.get('metadata', {}).get('@type', '')))")
+if [ "${RUNNING:-0}" != "0" ] && [ "${FORCE:-0}" != "1" ]; then
+  echo "!! $RUNNING workflow(s) still running. Wait for them, or cancel with scripts/cancel_workflows.sh"
+  exit 1
+fi
 gcloud storage cp spark/*.py "${CODE}/"
 gcloud dataproc workflow-templates delete "$T" --region="$REGION" --quiet >/dev/null 2>&1 || true
 gcloud dataproc workflow-templates create "$T" --region="$REGION" >/dev/null

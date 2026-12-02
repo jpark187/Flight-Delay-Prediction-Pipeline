@@ -1,0 +1,5 @@
+event_type,events,airports,snapshots_processed
+closure,61,21,33220
+delay,368,38,33220
+ground_delay_program,69,17,33220
+ground_stop,132,33,33220

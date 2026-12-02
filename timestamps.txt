@@ -25,3 +25,7 @@
 2026-11-21T04:38:35Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
 2026-11-21T04:48:19Z  DELETE  dataproc/flights-wf-lqytrrm3v5tgu (deleted by Dataproc at end of workflow 42555d9e-512e-3fbf-8ec2-2191cb2d82a0)
 2026-12-02T05:31:27Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-02T05:35:47Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-02T05:41:09Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-02T05:48:15Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-02T06:08:05Z  DELETE  dataproc/flights-wf-2ft6oysyhtrf4 (deleted by Dataproc at end of workflow 36e470fa-dc7e-3c28-adff-878afcaceb33)
