@@ -9,3 +9,5 @@ __pycache__/
 # downloaded from GCS at deploy time
 serving/model.json
 .pytest_cache/
+# copied from GCS at deploy time
+dashboard/data/

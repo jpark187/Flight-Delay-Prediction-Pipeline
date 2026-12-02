@@ -1,0 +1,3 @@
+# upload model.json even though the repo .gitignore excludes it
+__pycache__/
+*.pyc

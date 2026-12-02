@@ -31,3 +31,5 @@
 2026-12-02T06:08:05Z  DELETE  dataproc/flights-wf-2ft6oysyhtrf4 (deleted by Dataproc at end of workflow 36e470fa-dc7e-3c28-adff-878afcaceb33)
 2026-12-02T06:20:01Z  CREATE  run/flight-delay-api
 2026-12-02T06:20:01Z  DEPLOY  run/flight-delay-api (min-instances 0)
+2026-12-02T06:29:48Z  DEPLOY  run/flight-delay-api (min-instances 0)
+2026-12-02T06:51:16Z  CREATE  run/flight-delay-dashboard

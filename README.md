@@ -171,6 +171,19 @@ Weather is used only for departures within 6 hours (current conditions say littl
 Without the aircraft's schedule, legs flown earlier that day and turnaround are estimated from the
 departure hour and reported under `assumed_inputs`.
 
+## Stage 7 · Dashboard (Streamlit on Cloud Run)
+
+Six tabs: overview (38 years), when and where delays happen, weather effects by era and storm-day
+predictions, model evaluation and calibration, the live FAA view (map, events over time, busiest
+airports) and "check a flight", which calls the API. Aggregate tables come from Spark; live data
+from MongoDB.
+
+```bash
+scripts/run_dashboard_local.sh     # in Cloud Shell: Web Preview -> port 8080
+scripts/deploy_dashboard.sh        # public URL on Cloud Run
+python3 -m pytest tests/ -q        # includes a smoke test of every tab
+```
+
 ### Bucket layout
 
 ```

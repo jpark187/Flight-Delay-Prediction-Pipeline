@@ -9,6 +9,9 @@ scripts/delete_cluster.sh
 if gcloud run services describe flight-delay-api --region="$REGION" >/dev/null 2>&1; then
   gcloud run services delete flight-delay-api --region="$REGION" --quiet && scripts/log_time.sh DELETE run/flight-delay-api
 fi
+if gcloud run services describe flight-delay-dashboard --region="$REGION" >/dev/null 2>&1; then
+  gcloud run services delete flight-delay-dashboard --region="$REGION" --quiet && scripts/log_time.sh DELETE run/flight-delay-dashboard
+fi
 gcloud artifacts repositories delete cloud-run-source-deploy --location="$REGION" --quiet 2>/dev/null \
   && scripts/log_time.sh DELETE "artifact-registry/cloud-run-source-deploy"
 scripts/delete_nat.sh

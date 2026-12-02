@@ -10,6 +10,7 @@ and live FAA status; connection string from Secret Manager via the MONGO_URI env
 National Weather Service's latest observation at each airport.
 """
 import datetime as dt, json, os, time
+from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 import airportsdata, requests
 from fastapi import FastAPI, HTTPException, Query
@@ -44,6 +45,18 @@ def _val(prop, factor=None):
     if unit.endswith(":m") and "precip" not in unit:
         return v
     return v
+
+_wx_cache = {}                 # iata -> (fetched_at, (obs, status)); NWS observations update ~hourly
+WX_TTL_S = 600
+
+def cached_weather(iata):
+    hit = _wx_cache.get(iata)
+    if hit and time.time() - hit[0] < WX_TTL_S:
+        return hit[1]
+    result = nws_weather(iata)
+    if result[0] is not None:                                   # don't cache failures
+        _wx_cache[iata] = (time.time(), result)
+    return result
 
 def nws_weather(iata):
     """latest observation at the airport's station -> the fields weather_features() expects."""
@@ -102,8 +115,12 @@ def predict(carrier: str, origin: str, dest: str,
     ao, ad, cd = d.airports.find_one({"_id": origin}), d.airports.find_one({"_id": dest}), d.carriers.find_one({"_id": carrier})
 
     use_wx = -1 <= hours_ahead <= WEATHER_HORIZON_H
-    wo, so = nws_weather(origin) if use_wx else (None, f"departure {hours_ahead:.0f} h away: weather not used")
-    wd, sd = nws_weather(dest) if use_wx else (None, so)
+    if use_wx:                                  # both airports at once; cached for 10 minutes
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            (wo, so), (wd, sd) = pool.map(cached_weather, [origin, dest])
+    else:
+        wo, so = None, f"departure {hours_ahead:.0f} h away: weather not used"
+        wd, sd = None, so
     assumed = []
     if legs_before is None:                     # not known without the aircraft's schedule
         legs_before = max(0, min(4, round((local.hour - 6) / 3.5))); assumed.append("legs_before")
