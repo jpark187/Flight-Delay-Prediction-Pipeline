@@ -1,0 +1,17 @@
+resource,created_utc,deleted_utc,hours,still_running
+dataproc/adsp-hdfs,2026-09-30T04:44:22Z,2026-09-30T05:18:04Z,0.56,
+dataproc/adsp32030-a1,2026-10-03T18:28:36Z,2026-10-03T18:38:23Z,0.16,
+dataproc/my-cluster,2026-10-07T00:35:12Z,2026-10-10T21:57:37Z,93.37,
+dataproc/adsp-scale,2026-10-14T00:43:38Z,2026-10-14T01:55:12Z,1.19,
+vm/flights-wf-upo2ui3x56wno-m,2026-11-18T21:04:36Z,2026-11-18T21:19:41Z,0.25,
+vm/flights-wf-ctqidmjpmz4lm-m,2026-11-19T05:44:06Z,2026-11-19T05:56:13Z,0.2,
+vm/flights-wf-ek3eweuf6tnwu-m,2026-11-19T05:44:22Z,2026-11-19T05:50:12Z,0.1,
+vm/flights-wf-2ecv7wtvsdu3c-m,2026-11-21T04:06:25Z,2026-11-21T04:13:28Z,0.12,
+vm/flights-wf-lqytrrm3v5tgu-m,2026-11-21T04:27:12Z,2026-11-21T04:44:27Z,0.29,
+vm/flights-wf-demqopm7rd3re-m,2026-11-21T04:38:48Z,2026-11-21T04:40:09Z,0.02,
+vm/flights-wf-eph6j5nqb2hfg-m,2026-12-02T05:31:42Z,2026-12-02T05:44:04Z,0.21,
+vm/flights-wf-45fvymycoifz4-m,2026-12-02T05:36:00Z,2026-12-02T05:42:50Z,0.11,
+vm/flights-wf-y6dyokaphx2f4-m,2026-12-02T05:41:24Z,2026-12-02T05:43:07Z,0.03,
+vm/flights-wf-2ft6oysyhtrf4-m,2026-12-02T05:48:29Z,2026-12-02T06:03:37Z,0.25,
+run/flight-delay-api,2026-12-02T06:19:48Z,,14.58,yes
+run/flight-delay-dashboard,2026-12-02T06:50:57Z,,14.06,yes
