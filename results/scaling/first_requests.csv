@@ -1,0 +1,5 @@
+run,instance,container_age_s_at_first_request,first_request_latency_ms
+min0,f59161b1,4.1,8384.6
+min0,2fe56320,2.6,5355.8
+min0,5699647d,3.9,8179.3
+min2,0a4ea84a,1214.0,4112.9
