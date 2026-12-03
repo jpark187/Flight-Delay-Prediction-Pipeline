@@ -77,3 +77,6 @@
 2026-12-02T05:44:04Z  DELETE  vm/flights-wf-eph6j5nqb2hfg-m (from GCP operation log)
 2026-12-02T05:48:29Z  CREATE  vm/flights-wf-2ft6oysyhtrf4-m (from GCP operation log)
 2026-12-02T06:03:37Z  DELETE  vm/flights-wf-2ft6oysyhtrf4-m (from GCP operation log)
+2026-12-03T04:19:22Z  DEPLOY  run/flight-delay-api (min-instances 0)
+2026-12-03T04:41:30Z  DEPLOY  run/flight-delay-api (min-instances 2)
+2026-12-03T05:02:53Z  DEPLOY  run/flight-delay-api (min-instances 0)

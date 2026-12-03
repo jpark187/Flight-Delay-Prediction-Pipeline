@@ -24,6 +24,21 @@ WEATHER_HORIZON_H = 6          # beyond this, current weather says little about 
 _db = None
 app = FastAPI(title="Flight delay risk", version="1.0")
 
+# Instance identity, for the scaling test: each container gets an id at start-up and counts the
+# requests it serves, so the load test can tell cold starts (request #1 on a new instance) apart.
+import uuid
+INSTANCE_ID, STARTED, _served = uuid.uuid4().hex[:8], time.time(), [0]
+
+@app.middleware("http")
+async def instance_headers(request, call_next):
+    _served[0] += 1
+    n = _served[0]
+    response = await call_next(request)
+    response.headers["X-Instance-Id"] = INSTANCE_ID
+    response.headers["X-Instance-Request"] = str(n)
+    response.headers["X-Instance-Age-S"] = f"{time.time() - STARTED:.1f}"
+    return response
+
 def db():
     global _db
     if _db is None:

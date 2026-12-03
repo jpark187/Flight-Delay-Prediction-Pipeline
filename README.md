@@ -184,6 +184,19 @@ scripts/deploy_dashboard.sh        # public URL on Cloud Run
 python3 -m pytest tests/ -q        # includes a smoke test of every tab
 ```
 
+## Stage 8 · Scaling decision: Cloud Run min-instances 0 vs 2
+
+One knob, one fixed load: 300 prediction requests, 30 at a time, the same 48 flights each run,
+after the same 20-minute idle period. The API tags each response with its container id and request
+number, so cold starts are counted directly.
+
+```bash
+scripts/run_scaling_test.sh 0       # ~25 min: deploy min 0, idle, load test
+scripts/run_scaling_test.sh 2       # ~25 min: deploy min 2, idle, load test
+python3 scripts/scaling_summary.py  # results/scaling/summary.md
+MIN_INSTANCES=0 scripts/deploy_api.sh   # back to scale-to-zero (stops idle billing)
+```
+
 ### Bucket layout
 
 ```
