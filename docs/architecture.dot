@@ -1,0 +1,54 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.25, ranksep=0.55, pad=0.3, bgcolor="white",
+         label="Flight delay risk: architecture (all services in us-central1)", labelloc=t, fontsize=16];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#4a5568", fillcolor="#f7fafc", margin="0.12,0.06"];
+  edge  [color="#718096", fontname="Helvetica", fontsize=8, arrowsize=0.7];
+
+  subgraph cluster_src { label="Public sources"; style="rounded,dashed"; color="#a0aec0"; fontsize=11;
+    bts  [label="BTS on-time records\nOct 1987 - Dec 2025\n339 monthly files, 80 GB"];
+    expo [label="ASA Data Expo\n1990-1999 (BTS gap)"];
+    noaa [label="NOAA GHCNh hourly weather\n21,797 station-years"];
+    ref  [label="OurAirports + airportsdata\ncoordinates, time zones"];
+    faa  [label="FAA airport status\nlive XML feed"];
+    nws  [label="National Weather Service\nlatest observation"];
+  }
+  subgraph cluster_ing { label="Ingest"; style="rounded,dashed"; color="#a0aec0"; fontsize=11;
+    loader [label="Loader VM (e2-small)\nload_bts / load_expo / load_weather\nstation matching"];
+    poller [label="FAA poller VM (e2-micro)\n1 snapshot / minute"];
+  }
+  gcs [label="Cloud Storage data lake\nraw CSV + Parquet\ncurated Parquet (year/month)\nmodel.json, checks", fillcolor="#ebf8ff", color="#2b6cb0"];
+  subgraph cluster_spark { label="Spark on Dataproc (workflows: create - run - delete)"; style="rounded"; color="#2b6cb0"; fontsize=11;
+    s1 [label="flights_to_parquet\nBTS + Data Expo, one schema"];
+    s2 [label="weather_clean\nQC, one report / station-hour"];
+    s3 [label="join_flights_weather\nlocal -> UTC, last report\nbefore departure"];
+    s4 [label="build_features\n30/365-day windows,\nrotation, weather flags"];
+    s5 [label="train_model\nMLlib logistic regression\ntest AUC 0.718"];
+    s6 [label="build_serving_docs\nroutes, airports, carriers"];
+    s7 [label="eda_aggregates\n14 summary tables\n(230.9M flights)"];
+    ss [label="Structured Streaming\nstream_faa: event start / end", fillcolor="#fff5f5", color="#c53030"];
+  }
+  duck  [label="DuckDB\nEDA + ask-it-twice", fillcolor="#fefcbf", color="#b7791f"];
+  mongo [label="MongoDB Atlas (free tier)\nroutes, airports, carriers, route_months\nairport_status, faa_events, faa_snapshots", fillcolor="#f0fff4", color="#2f855a"];
+  secret[label="Secret Manager\nmongo-uri", shape=note, fillcolor="#edf2f7"];
+  subgraph cluster_serve { label="Serve (Cloud Run, scale to zero)"; style="rounded"; color="#553c9a"; fontsize=11;
+    api  [label="Prediction API (FastAPI)\nprobability + drivers\n+ live FAA status", fillcolor="#faf5ff", color="#553c9a"];
+    dash [label="Streamlit dashboard\n6 tabs: findings, model,\nlive FAA, check a flight", fillcolor="#faf5ff", color="#553c9a"];
+  }
+  claude [label="Claude Desktop\n+ MongoDB MCP server\n(read-only user)", fillcolor="#fffaf0", color="#c05621"];
+  user [label="Travelers,\ntravel desks", shape=ellipse, fillcolor="#ffffff"];
+
+  bts -> loader; expo -> loader; noaa -> loader; ref -> loader;
+  faa -> poller;
+  loader -> gcs [label="raw files"]; poller -> gcs [label="stream/faa/"];
+  gcs -> s1; gcs -> s2; s1 -> s3; s2 -> s3; s3 -> s4; s4 -> s5;
+  s3 -> gcs [style=dashed, label="curated"]; s5 -> gcs [style=dashed, label="model.json"];
+  gcs -> s6; gcs -> s7; gcs -> ss [label="new snapshots"];
+  s7 -> dash [label="tables (at deploy)", style=dashed];
+  s6 -> mongo [label="JSON lines\n(loaded from Cloud Shell)"]; ss -> mongo [label="upserts"];
+  gcs -> duck [label="Parquet"];
+  secret -> ss [style=dotted]; secret -> api [style=dotted]; secret -> dash [style=dotted];
+  mongo -> api; nws -> api; gcs -> api [label="model.json\n(at deploy)", style=dashed];
+  mongo -> dash; api -> dash [label="check a flight"];
+  mongo -> claude [label="MQL"];
+  api -> user; dash -> user; claude -> user;
+}

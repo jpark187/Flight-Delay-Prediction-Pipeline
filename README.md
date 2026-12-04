@@ -1,11 +1,78 @@
 # Flight Delay Risk
 
-Predicts the probability that a scheduled US domestic flight arrives 15+ minutes late, using only
-information available before departure, for travelers booking tight connections and corporate
-travel desks. Built on 38 years of US flight records (BTS, with the 1990s filled from the ASA Data Expo),
-NOAA hourly weather and the live FAA airport-status feed. Full plan: [docs/ROADMAP.md](docs/ROADMAP.md) · architecture: [docs/pipeline.mermaid](docs/pipeline.mermaid)
+**Will my flight be late?** For a scheduled US domestic flight, this pipeline estimates the chance it
+arrives 15+ minutes late, using only information available before departure. It is for travelers
+with tight connections and corporate travel desks deciding, on the day, whether to rebook or add
+buffer time. Built on **230.9 million flights (Oct 1987 – Dec 2025)**, 39 years of NOAA hourly
+weather and the live FAA airport-status feed.
 
-> Status: Stages 0–2 (setup, ingest, Spark transform). Later stages are added as they are built.
+## Results at a glance
+
+| | |
+|---|---|
+| Data | 230,889,993 flights (BTS, with 1990–1999 from the ASA Data Expo); 21,797 weather station-years; 17,290+ FAA snapshots |
+| Model | Logistic regression (Spark MLlib), trained 2018–2023, **test AUC 0.718 on 2025** vs 0.602 for the route-history baseline; calibrated |
+| Storm days | Thunderstorm at origin: 61.5% actually late; model predicts **60.0%** (baseline 26.7%) |
+| Checks | BTS vs Data Expo identical in all 24 overlap months; ORD 2024 late rate identical in Spark SQL, DuckDB and MongoDB (275,505 flights, 23.69%); monthly on-time rates within 0.2 pts of BTS's published figures |
+| Scaling | Cloud Run min-instances 0 → 2: p95 6.4 s → 4.1 s under a burst, median unchanged, +$19.71/month idle → kept at 0 |
+
+Findings: [eda/FINDINGS.md](eda/FINDINGS.md) · decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md) ·
+scaling: [results/scaling/summary.md](results/scaling/summary.md) · AI disclosure: [prompts.md](prompts.md) ·
+original plan: [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+(source: [docs/architecture.dot](docs/architecture.dot); render with `dot -Tpng docs/architecture.dot -o docs/architecture.png`)
+
+| Tool | Job in the pipeline |
+|---|---|
+| Cloud Storage + Parquet | Data lake: raw files, curated Parquet partitioned by year/month, model, check tables |
+| **Spark on Dataproc** | Clean, join flights to weather with time-zone conversion, rolling-window features, MLlib training, EDA aggregates, serving documents (workflows that create and delete their own clusters) |
+| **Spark Structured Streaming** | FAA snapshots → event starts/ends → MongoDB, checkpointed |
+| **MongoDB Atlas** | Serving store read by the API on every request; live FAA status |
+| **DuckDB** | EDA and the ask-it-twice check directly on Parquet |
+| **Claude + MongoDB MCP server** | Plain-English questions over the documents (read-only) |
+| Cloud Run | Prediction API (FastAPI) and dashboard (Streamlit), scale to zero |
+| Secret Manager | MongoDB connection string for the cluster and Cloud Run |
+
+## Repository layout
+
+```
+loaders/   download BTS, Data Expo, NOAA weather; airport-station and time-zone tables
+stream/    FAA poller (runs on a small VM as a systemd service)
+spark/     Spark jobs: transform, EDA aggregates, features, training, serving docs, streaming
+eda/       DuckDB EDA (2024 detail), full-history charts, FINDINGS.md
+serving/   prediction API (FastAPI) for Cloud Run
+dashboard/ Streamlit dashboard for Cloud Run
+scripts/   setup, run, deploy, check, load-test and cleanup scripts
+tests/     offline tests for the API and dashboard
+results/   check tables, timings, scaling results, EDA charts
+docs/      architecture diagram, decisions page, roadmap
+```
+
+## Quick path for a grader (about 1 hour, mostly waiting)
+
+From a clean Google Cloud project (free trial; do not upgrade billing), in Cloud Shell:
+
+```bash
+git clone https://github.com/jpark187/Flight-Delay-Prediction-Pipeline.git flight-delay-pipeline
+cd flight-delay-pipeline && cp env.sh.example env.sh && nano env.sh   # project, region, bucket, MONGO_URI
+scripts/setup.sh                              # APIs + bucket
+scripts/run_stage1.sh sample                  # 2024 flights + weather for 30 airports (minutes)
+scripts/run_stage2.sh sample                  # Spark on a single-node Dataproc cluster, deleted after
+cat results/join_coverage/*.csv               # flights with time zone and weather, 2024
+python3 -m pytest tests/ -q                   # offline tests
+scripts/deploy_api.sh && scripts/try_api.sh UA ORD SFO 2   # uses the released model if none was trained
+scripts/cleanup.sh                            # delete everything this project created
+```
+
+The full history (1987–2025), the model, MongoDB, streaming and the dashboard use the same
+scripts in `full` mode, described stage by stage below. `serving/model_release.json` is the trained
+model (113 coefficients; no data or secrets), so the API can be deployed without retraining.
+MongoDB Atlas (free tier) needs a cluster and a connection string in `env.sh` and Secret Manager;
+see Stages 5–6. Without it, the API still answers, using default history rates.
 
 ## Data sources
 
@@ -214,15 +281,20 @@ gs://BUCKET/
 
 ## Cost discipline
 
-Every create and delete is appended to `timestamps.txt` by `scripts/log_time.sh`.
-`scripts/cleanup.sh` deletes all VMs and, on confirmation, the bucket.
+Every create and delete is in `timestamps.txt` (scripts log as they go;
+`scripts/reconcile_timestamps.py` fills gaps from Google Cloud's operation records and writes
+`results/resource_lifetimes.csv`). `scripts/cleanup.sh` deletes the VMs, clusters, Cloud Run
+services and container images and, on confirmation, the bucket.
 
 | Resource | Lifetime | Approx. cost |
 |---|---|---|
-| Bucket | until cleanup | ~$0.02 / GB-month |
-| faa-poller (e2-micro, standard disk) | until the demo | VM free tier; external IP ~$3.65 / month |
-| flights-loader (e2-small) | hours | cents |
-| flights-spark (Dataproc) | per run; deleted by the script, auto-deletes after 30 idle min | cents to dollars per run |
+| Dataproc clusters | per job; workflows delete them, 30-min idle auto-delete otherwise | cents to ~$1 per full run |
+| Loader VM (e2-small) | the full download only | cents |
+| FAA poller VM (e2-micro, free tier) | Nov 9 until after the demo | external IP ~$3.65/month |
+| Bucket (~100 GB raw + curated) | until cleanup | ~$0.02/GB-month |
+| Cloud Run API and dashboard | min-instances 0 (scale to zero) | free tier at this traffic |
+| MongoDB Atlas | free (M0) cluster | $0 |
+| Secret Manager | one secret | free tier |
 
 ## AI disclosure
 

@@ -8,7 +8,10 @@ cd "$(dirname "$0")/.."
 source env.sh
 SERVICE=flight-delay-api
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com >/dev/null
-gcloud storage cp "${BUCKET}/model/model.json" serving/model.json
+if ! gcloud storage cp "${BUCKET}/model/model.json" serving/model.json 2>/dev/null; then
+  echo "no trained model in ${BUCKET}/model/: using the released model in serving/model_release.json"
+  cp serving/model_release.json serving/model.json
+fi
 NEW=$(gcloud run services describe "$SERVICE" --region="$REGION" >/dev/null 2>&1 && echo 0 || echo 1)
 gcloud run deploy "$SERVICE" --source serving --region="$REGION" --allow-unauthenticated \
     --set-secrets=MONGO_URI=mongo-uri:latest --set-env-vars=MONGO_DB=flights \
