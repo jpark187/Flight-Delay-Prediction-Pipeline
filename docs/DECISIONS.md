@@ -37,10 +37,14 @@ with tight connections and corporate travel desks, using only information known 
 - **Scaling: min-instances 0.** Two warm instances cut p95 from 6.4 s to 4.1 s under a burst
   but cost $19.71/month idle; the median (2.0 s) is set by per-request database work, not start-up.
 
-## What it cost
-
-_Fill in from Billing → Reports: total spend, credits left._ Resource lifetimes are in
-`results/resource_lifetimes.csv`; every create/delete is in `timestamps.txt`.
+## What it cost:
+ About $9 at list price from Nov 8 to Dec 6 (Cloud Storage $3.57 for ~100 GB of raw and curated data; Compute
+Enginer $3.20 for the loader and poller VMs and the Dataproc clusters; networking $2.29, mostly the poller's external IP;
+Cloud Run $0.05). MongoDB Atlas (free tier) and Secret Manager cost nothing. Everything was covered by the free-trial credit ($285.64 
+of $300 left), with no billing upgrade. The Google Cloud project also carries $2.39 from other course assignments (Cloud Composer,
+Vertex AI), not included here. Full history and 230.9M flights for about $9 came from Dataproc workflows that delete their clusters, 
+Cloud Run scaling to zero and free-tier VMs and databases. 
+ Resource lifetimes are in `results/resource_lifetimes.csv`; every create/delete is in `timestamps.txt`.
 
 ## With twice the time
 
