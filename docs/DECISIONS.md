@@ -1,4 +1,4 @@
-# Decisions and trade-offs (one page)
+# Decisions and trade-offs
 
 **Problem:** the day-of chance that a US domestic flight arrives 15+ minutes late, for travelers
 with tight connections and corporate travel desks, using only information known before departure.
