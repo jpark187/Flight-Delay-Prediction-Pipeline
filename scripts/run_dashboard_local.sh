@@ -9,5 +9,6 @@ if [ ! -d dashboard/data/eda ]; then
   gcloud storage cp -r "${BUCKET}/curated/eda/*" dashboard/data/eda/
   for t in model_metrics calibration segments; do gcloud storage cp -r "${BUCKET}/curated/checks/$t" dashboard/data/checks/; done
 fi
+[ -f results/drivers.csv ] && cp results/drivers.csv dashboard/data/drivers.csv
 API_URL=$(cat results/.api_url) MONGO_URI="$MONGO_URI" \
-  python3 -m streamlit run dashboard/app.py --server.port 8080 --server.headless true --browser.gatherUsageStats false --server.enableCORS false --server.enableXsrfProtection false
+  python3 -m streamlit run dashboard/app.py --server.port 8080 --server.headless true --browser.gatherUsageStats false

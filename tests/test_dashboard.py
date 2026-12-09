@@ -23,6 +23,9 @@ def data(tmp_path, monkeypatch):
     write(tmp_path, "checks", "calibration", pd.DataFrame([{"model": "full", "split": "test", "decile": d, "n": 100, "mean_pred": d / 10 + .05, "actual": d / 10 + .05} for d in range(10)]))
     write(tmp_path, "checks", "segments", pd.DataFrame([{"model": m, "split": "test", "segment": s, "auc_roc": .65, "n": 1000, "late_rate": .6, "mean_pred": p}
           for s in ("origin_thunder", "origin_snow") for m, p in (("baseline", .25), ("no_weather", .3), ("full", .58))]))
+    pd.DataFrame([{"driver": "Departure time", "low": "6 AM", "p_low": .08, "high": "7 PM", "p_high": .29, "change_pts": 21.0},
+                  {"driver": "Heat at origin", "low": "20 °C", "p_low": .18, "high": "34 °C", "p_high": .17, "change_pts": -1.0}]
+                 ).to_csv(tmp_path / "drivers.csv", index=False)
     monkeypatch.setenv("DASH_DATA", str(tmp_path)); monkeypatch.setenv("MONGO_TEST", "mongomock")
     monkeypatch.setenv("API_URL", "https://api.example")
     import mongomock

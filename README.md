@@ -1,5 +1,13 @@
 # Flight Delay Risk
 
+<!-- live-links:start -->
+> **Live during grading**
+> - **Dashboard:** https://flight-delay-dashboard-auk2wxvx7q-uc.a.run.app
+> - **Prediction API:** https://flight-delay-api-auk2wxvx7q-uc.a.run.app/docs (interactive) · example: [UA ORD → LGA, 6 PM](https://flight-delay-api-auk2wxvx7q-uc.a.run.app/predict?carrier=UA&origin=ORD&dest=LGA&date=2026-12-16&dep=18:00) · [health](https://flight-delay-api-auk2wxvx7q-uc.a.run.app/health)
+>
+> Both scale to zero when idle, so the first request after a quiet spell takes a few extra seconds.
+<!-- live-links:end -->
+
 **Will my flight be late?** For a scheduled US domestic flight, this pipeline estimates the chance it
 arrives 15+ minutes late, using only information available before departure. It is for travelers
 with tight connections and corporate travel desks deciding, on the day, whether to rebook or add
@@ -19,6 +27,26 @@ weather and the live FAA airport-status feed.
 Findings: [eda/FINDINGS.md](eda/FINDINGS.md) · decisions and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md) ·
 scaling: [results/scaling/summary.md](results/scaling/summary.md) · AI disclosure: [prompts.md](prompts.md) ·
 original plan: [docs/ROADMAP.md](docs/ROADMAP.md)
+
+<!-- drivers:start -->
+## What moves the risk for a traveler
+
+![What moves a flight's risk](docs/drivers.png)
+
+Each row starts from an average flight and changes one thing a traveler would recognise, then
+scores both versions with the trained model (`scripts/drivers_chart.py`, numbers in
+[results/drivers.csv](results/drivers.csv); also on the dashboard's Model tab). Every other input
+is held at its 2018–2023 training average, so the rows show each factor's own effect; real flights
+often combine several (storms tend to coincide with busy evening hours).
+<!-- drivers:end -->
+
+<!-- queries:start -->
+## Queries
+
+The key queries are collected in [queries/](queries/README.md): what each one joins, which engine
+runs it (Spark SQL, DuckDB, MongoDB), the job it comes from, and the result it produced, from the
+flights × weather join and the rolling windows to the three-way ORD check and the MCP questions.
+<!-- queries:end -->
 
 ## Architecture
 

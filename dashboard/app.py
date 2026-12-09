@@ -158,6 +158,24 @@ with tabs[3]:
         st.subheader("Calibration, 2025: predicted vs actual by risk band")
         st.altair_chart(diag + pts, use_container_width=True)
         st.caption("Points on the dashed line mean '30% risk' really means about 30% of those flights arrive late.")
+    dpath = os.path.join(DATA, "drivers.csv")
+    if os.path.exists(dpath):
+        d = pd.read_csv(dpath)
+        d["lo"] = d[["p_low", "p_high"]].min(axis=1) * 100
+        d["hi"] = d[["p_low", "p_high"]].max(axis=1) * 100
+        d["lo_label"] = [r.low if r.p_low <= r.p_high else r.high for r in d.itertuples()]
+        d["hi_label"] = [r.high if r.p_low <= r.p_high else r.low for r in d.itertuples()]
+        order = list(d.driver)
+        st.subheader("What moves a flight's risk")
+        st.caption("Start from an average flight and change one thing a traveler would recognise; both versions are "
+                   "scored with the trained model. Blue: lower-risk version, red: higher-risk version.")
+        base = alt.Chart(d).encode(y=alt.Y("driver:N", sort=order, title=None))
+        bars = base.mark_rule(strokeWidth=6, color="#cbd5e0").encode(x=alt.X("lo:Q", title="chance of arriving 15+ min late (%)"), x2="hi:Q")
+        lo = base.mark_circle(size=110, color="#5B8DB8", opacity=1).encode(x="lo:Q", tooltip=["driver", "lo_label", alt.Tooltip("lo:Q", format=".1f")])
+        hi = base.mark_circle(size=110, color="#B8463A", opacity=1).encode(x="hi:Q", tooltip=["driver", "hi_label", alt.Tooltip("hi:Q", format=".1f")])
+        lt = base.mark_text(align="right", dx=-9, fontSize=11, color="#4a5568").encode(x="lo:Q", text="lo_label:N")
+        ht = base.mark_text(align="left", dx=9, fontSize=11, color="#4a5568").encode(x="hi:Q", text="hi_label:N")
+        st.altair_chart((bars + lo + hi + lt + ht).properties(height=34 * len(d)), use_container_width=True)
 
 with tabs[4]:
     status, events, snaps = live()

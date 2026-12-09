@@ -12,6 +12,8 @@ gcloud storage cp -r "${BUCKET}/curated/eda/*" dashboard/data/eda/
 for t in model_metrics calibration segments source_overlap bts_monthly; do
   gcloud storage cp -r "${BUCKET}/curated/checks/$t" dashboard/data/checks/ 2>/dev/null || true
 done
+[ -f results/drivers.csv ] || python3 scripts/drivers_chart.py
+cp results/drivers.csv dashboard/data/drivers.csv
 NEW=$(gcloud run services describe "$SERVICE" --region="$REGION" >/dev/null 2>&1 && echo 0 || echo 1)
 gcloud run deploy "$SERVICE" --source dashboard --region="$REGION" --allow-unauthenticated \
     --set-secrets=MONGO_URI=mongo-uri:latest --set-env-vars="MONGO_DB=flights,API_URL=${API_URL}" \
