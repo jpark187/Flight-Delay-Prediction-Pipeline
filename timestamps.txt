@@ -80,3 +80,24 @@
 2026-12-03T04:19:22Z  DEPLOY  run/flight-delay-api (min-instances 0)
 2026-12-03T04:41:30Z  DEPLOY  run/flight-delay-api (min-instances 2)
 2026-12-03T05:02:53Z  DEPLOY  run/flight-delay-api (min-instances 0)
+2026-12-09T04:22:56Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-09T04:43:56Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-09T06:11:36Z  CREATE  dataproc/flights-wf (wf-faa workflow; cluster auto-deleted at end)
+2026-12-16T23:12:53Z  DELETE  run/flight-delay-api
+2026-12-16T23:12:59Z  DELETE  run/flight-delay-dashboard
+2026-12-16T23:13:02Z  DELETE  artifact-registry/cloud-run-source-deploy
+2026-12-16T23:13:30Z  DELETE  vm/faa-poller
+2026-12-17T02:22:00Z  DELETE  bucket/flight-delay-risk-jdp
+2026-12-17T02:23:11Z  DELETE  secret/mongo-uri
+2026-12-09T04:23:13Z  CREATE  vm/flights-wf-j4ynrrjh2m77o-m (from GCP operation log)
+2026-12-09T04:39:59Z  DELETE  vm/flights-wf-j4ynrrjh2m77o-m (from GCP operation log)
+2026-12-09T04:44:09Z  CREATE  vm/flights-wf-hdyzas3zgldcg-w-1 (from GCP operation log)
+2026-12-09T04:44:09Z  CREATE  vm/flights-wf-hdyzas3zgldcg-w-2 (from GCP operation log)
+2026-12-09T04:44:09Z  CREATE  vm/flights-wf-hdyzas3zgldcg-w-0 (from GCP operation log)
+2026-12-09T04:44:11Z  CREATE  vm/flights-wf-hdyzas3zgldcg-m (from GCP operation log)
+2026-12-09T04:57:58Z  DELETE  vm/flights-wf-hdyzas3zgldcg-w-2 (from GCP operation log)
+2026-12-09T04:57:58Z  DELETE  vm/flights-wf-hdyzas3zgldcg-w-0 (from GCP operation log)
+2026-12-09T04:58:00Z  DELETE  vm/flights-wf-hdyzas3zgldcg-w-1 (from GCP operation log)
+2026-12-09T04:58:05Z  DELETE  vm/flights-wf-hdyzas3zgldcg-m (from GCP operation log)
+2026-12-09T06:11:52Z  CREATE  vm/flights-wf-k5yxaufwspgew-m (from GCP operation log)
+2026-12-09T06:27:19Z  DELETE  vm/flights-wf-k5yxaufwspgew-m (from GCP operation log)
